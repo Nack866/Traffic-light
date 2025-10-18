@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
-
+import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   runApp(const MyApp());
+}
+
+enum LightState {
+  red,
+  yellow,
+  green,
 }
 
 class MyApp extends StatelessWidget {
@@ -10,105 +16,111 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Profile Card Example',
+      title: 'Light Animation',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
-        useMaterial3: true,
+        primarySwatch: Colors.blue,
       ),
-      home: const ProfilePage(),
+      home: const TrafficLightScreen(),
     );
   }
 }
 
-class ProfilePage extends StatelessWidget {
-  const ProfilePage({super.key});
+class TrafficLightScreen extends StatefulWidget {
+  const TrafficLightScreen({super.key});
+
+  @override
+  State<TrafficLightScreen> createState() => _TrafficLightScreenState();
+}
+
+class _TrafficLightScreenState extends State<TrafficLightScreen> {
+  LightState _currentState = LightState.red;
+  static const Duration _animationDuration = Duration(milliseconds: 500);
+
+  double get _redOpacity => _currentState == LightState.red ? 1.0 : 0.3;
+  double get _yellowOpacity => _currentState == LightState.yellow ? 1.0 : 0.3;
+  double get _greenOpacity => _currentState == LightState.green ? 1.0 : 0.3;
+
+  void _changeLightState() {
+    setState(() {
+      switch (_currentState) {
+        case LightState.red:
+          _currentState = LightState.yellow;
+          break;
+        case LightState.yellow:
+          _currentState = LightState.green;
+          break;
+        case LightState.green:
+          _currentState = LightState.red;
+          break;
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color.fromARGB(255, 18, 18, 18),
       appBar: AppBar(
-        title: const Text("Custom Widget"),
-        centerTitle: true,
-        backgroundColor: const Color.fromARGB(255, 0, 0, 0),
-        foregroundColor: Colors.white,
+        title: const Text('Traffic Light Animation'),
+        backgroundColor: Colors.black87,
       ),
-
-      body: const Center(
-        child: ProfileCard(
-          name: "Nutthapon Pinasa",
-          email: "Pinasa_n@silpakorn.edu",
-          phoneNumber: "0923284466",
-          position: "Mobile Developer",
-          imageUrl:
-              "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhQ6b0XVJmuMGY6UNhtDyi8znh78jEKucAlZY4SC-3H_QFQ-m6_GK8O5_Yrc4dchEBxkqCo3-e5q4efnObpU1GxpBAjp8slzqLw0FGNDdnI-_5QE0AFJQzqkcDxPJ3BguyL3Q-T944EBcw/s680/E177ydyVoAEml4u.jpg",
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            Container(
+              padding: const EdgeInsets.all(20.0),
+              decoration: BoxDecoration(
+                color: Colors.black87,
+                borderRadius: BorderRadius.circular(20.0),
+              ),
+              child: Column(
+                children: <Widget>[
+                  _buildLightCircle(Colors.red, _redOpacity),
+                  const SizedBox(height: 16.0),
+                  _buildLightCircle(Colors.yellow, _yellowOpacity),
+                  const SizedBox(height: 16.0),
+                  _buildLightCircle(Colors.green, _greenOpacity),
+                ],
+              ),
+            ),
+            const SizedBox(height: 40.0),
+            ElevatedButton(
+              onPressed: _changeLightState,
+              style: ElevatedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                backgroundColor: Colors.blueAccent,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              child: const Text(
+                'เปลี่ยนไฟ',
+                style: TextStyle(fontSize: 20, color: Colors.white),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
-}
 
-class ProfileCard extends StatelessWidget {
-  final String name;
-  final String email;
-  final String phoneNumber;
-  final String position;
-  final String imageUrl;
-
-  const ProfileCard({
-    super.key,
-    required this.name,
-    required this.email,
-    required this.phoneNumber,
-    required this.position,
-    required this.imageUrl,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      elevation: 6,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CircleAvatar(radius: 50, backgroundImage: NetworkImage(imageUrl)),
-            const SizedBox(height: 16),
-            Text(
-              name,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: Colors.teal.shade800,
+  Widget _buildLightCircle(Color color, double opacity) {
+    return AnimatedOpacity(
+      opacity: opacity,
+      duration: _animationDuration,
+      child: Container(
+        width: 80.0,
+        height: 80.0,
+        decoration: BoxDecoration(
+          color: color,
+          shape: BoxShape.circle,
+          boxShadow: [
+            if (opacity == 1.0)
+              BoxShadow(
+                color: color.withOpacity(0.8),
+                blurRadius: 15.0,
+                spreadRadius: 5.0,
               ),
-            ),
-            Text(position, style: TextStyle(color: Colors.teal.shade600)),
-            const SizedBox(height: 10),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.email, size: 18, color: Colors.teal),
-                const SizedBox(width: 6),
-                Text(email, style: const TextStyle(color: Colors.black87)),
-              ],
-            ),
-
-            const SizedBox(height: 6),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.phone, size: 18, color: Colors.teal),
-                const SizedBox(width: 6),
-                Text(
-                  phoneNumber,
-                  style: const TextStyle(color: Colors.black87),
-                ),
-              ],
-            ),
           ],
         ),
       ),
